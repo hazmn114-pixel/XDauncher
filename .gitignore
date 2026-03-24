@@ -1,5 +1,20 @@
-# Object file
-*.o
+import javafx.application.Application;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
 
-# Ada Library Information
-*.ali
+public class XDLauncher extends Application {
+
+    @Override
+    public void start(Stage primaryStage) {
+        LauncherView view = new LauncherView();
+        Scene scene = new Scene(view.getRoot(), 600, 400);
+
+        primaryStage.setTitle("XDLauncher");
+        primaryStage.setScene(scene);
+        primaryStage.show();
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}
