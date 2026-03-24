@@ -18,3 +18,115 @@ public class XDLauncher extends Application {
         launch(args);
     }
 }
+import javafx.geometry.Insets;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.stage.DirectoryChooser;
+import javafx.stage.Window;
+
+import java.io.File;
+
+public class LauncherView {
+
+    private BorderPane root;
+    private TextField mcPathField;
+    private TextField modsPathField;
+    private ComboBox<String> loaderBox;
+    private TextArea logArea;
+
+    public LauncherView() {
+        root = new BorderPane();
+        root.setPadding(new Insets(10));
+
+        VBox form = new VBox(10);
+
+        // Minecraft directory
+        HBox mcRow = new HBox(5);
+        Label mcLabel = new Label("Minecraft folder:");
+        mcPathField = new TextField();
+        Button mcBrowse = new Button("Browse");
+        mcRow.getChildren().addAll(mcLabel, mcPathField, mcBrowse);
+
+        // Mods directory
+        HBox modsRow = new HBox(5);
+        Label modsLabel = new Label("Mods folder:");
+        modsPathField = new TextField();
+        Button modsBrowse = new Button("Browse");
+        modsRow.getChildren().addAll(modsLabel, modsPathField, modsBrowse);
+
+        // Loader type
+        HBox loaderRow = new HBox(5);
+        Label loaderLabel = new Label("Loader:");
+        loaderBox = new ComboBox<>();
+        loaderBox.getItems().addAll("Vanilla", "Fabric", "NeoForge");
+        loaderBox.getSelectionModel().selectFirst();
+        loaderRow.getChildren().addAll(loaderLabel, loaderBox);
+
+        // Launch button
+        Button launchButton = new Button("Launch XDLauncher profile");
+
+        // Log area
+        logArea = new TextArea();
+        logArea.setEditable(false);
+        logArea.setPrefRowCount(8);
+
+        form.getChildren().addAll(mcRow, modsRow, loaderRow, launchButton);
+        root.setTop(form);
+        root.setCenter(logArea);
+
+        // Handlers
+        mcBrowse.setOnAction(e -> chooseDirectory(mcPathField));
+        modsBrowse.setOnAction(e -> chooseDirectory(modsPathField));
+        launchButton.setOnAction(e -> launchGame());
+    }
+
+    private void chooseDirectory(TextField targetField) {
+        Window window = root.getScene().getWindow();
+        DirectoryChooser chooser = new DirectoryChooser();
+        File dir = chooser.showDialog(window);
+        if (dir != null) {
+            targetField.setText(dir.getAbsolutePath());
+        }
+    }
+
+    private void launchGame() {
+        String mcPath = mcPathField.getText();
+        String modsPath = modsPathField.getText();
+        String loader = loaderBox.getValue();
+
+        if (mcPath.isEmpty()) {
+            log("Please select a Minecraft folder.");
+            return;
+        }
+
+        log("Launching with:");
+        log("  Minecraft: " + mcPath);
+        log("  Mods: " + modsPath);
+        log("  Loader: " + loader);
+
+        // TODO: Build a proper command based on your legit installation.
+        // Example placeholder:
+        try {
+            ProcessBuilder pb = new ProcessBuilder(
+                    "java",
+                    "-Xmx4G",
+                    "-jar",
+                    "your-minecraft-or-loader-jar-here.jar"
+            );
+            pb.directory(new File(mcPath));
+            Process process = pb.start();
+            log("Started process: " + process.pid());
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            log("Error launching game: " + ex.getMessage());
+        }
+    }
+
+    private void log(String msg) {
+        logArea.appendText(msg + "\n");
+    }
+
+    public BorderPane getRoot() {
+        return root;
+    }
+}
